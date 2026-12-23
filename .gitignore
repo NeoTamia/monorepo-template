@@ -11,6 +11,7 @@ test-results/
 !.env.example
 !deploy/production.env.example
 *.log
+nook.local.toml
 .DS_Store
 .idea/
 .impeccable/sketches/

@@ -1,8 +1,20 @@
 export interface ApiEnv {
   host: string;
   port: number;
-  corsOrigins: string[];
+  corsOrigins: (string | RegExp)[];
   databaseUrl: string;
+}
+
+// A leading `*.` allows any subdomain depth, for example worktree-isolated
+// Nook routes such as https://web.<worktree>.<project>.localhost.
+function parseCorsOrigin(entry: string): string | RegExp | undefined {
+  const wildcard = /^(https?:\/\/)\*\.(.+)$/.exec(entry);
+  const origin = wildcard ? `${wildcard[1]}${wildcard[2]}` : entry;
+  const url = URL.parse(origin);
+  if (!url || !["http:", "https:"].includes(url.protocol) || url.origin !== origin) return undefined;
+  if (!wildcard) return origin;
+  const host = url.host.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^${url.protocol}//(?:[a-z0-9-]+\\.)+${host}$`);
 }
 
 async function readSecret(name: string): Promise<string | undefined> {
@@ -27,17 +39,12 @@ export async function loadApiEnv(): Promise<ApiEnv> {
   ) {
     throw new Error("DATABASE_URL must be a PostgreSQL URL with a database name");
   }
-  const corsOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:3000")
+  const corsEntries = (process.env.CORS_ORIGINS ?? "http://localhost:3000")
     .split(",")
-    .map((origin) => origin.trim())
+    .map(origin => origin.trim())
     .filter(Boolean);
-  if (
-    !corsOrigins.length ||
-    corsOrigins.some((origin) => {
-      const url = URL.parse(origin);
-      return !url || !["http:", "https:"].includes(url.protocol) || url.origin !== origin;
-    })
-  )
+  const corsOrigins = corsEntries.flatMap(entry => parseCorsOrigin(entry) ?? []);
+  if (!corsEntries.length || corsOrigins.length !== corsEntries.length)
     throw new Error("CORS_ORIGINS must contain HTTP origins without paths");
   return {
     host: process.env.API_HOST ?? "0.0.0.0",

@@ -1,5 +1,8 @@
+.devcontainer
 .git
 .github
+compose*.yaml
+docker
 **/.nuxt
 **/.output
 **/.turbo

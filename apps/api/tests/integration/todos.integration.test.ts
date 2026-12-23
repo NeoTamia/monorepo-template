@@ -26,7 +26,7 @@ describe("todo HTTP API", () => {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ title: "Exercise Elysia" }),
-      }),
+      })
     );
     expect(createResponse.status).toBe(201);
     const created = (await createResponse.json()) as { id: string };
@@ -36,12 +36,12 @@ describe("todo HTTP API", () => {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ completed: true }),
-      }),
+      })
     );
     expect(updateResponse.status).toBe(200);
 
     const deleteResponse = await app.handle(
-      new Request(`http://localhost/api/v1/todos/${created.id}`, { method: "DELETE" }),
+      new Request(`http://localhost/api/v1/todos/${created.id}`, { method: "DELETE" })
     );
     expect(deleteResponse.status).toBe(204);
   });

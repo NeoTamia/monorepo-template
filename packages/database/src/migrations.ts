@@ -15,7 +15,7 @@ export async function runMigrations(databaseUrl: string): Promise<void> {
     await client`set lock_timeout = '60s'`;
     await client`select pg_advisory_lock(734812906)`;
     const migrationsFolder = fileURLToPath(new URL("../migrations", import.meta.url));
-    await migrate(drizzle(client), { migrationsFolder });
+    await migrate(drizzle({ client }), { migrationsFolder });
   } finally {
     // Closing the connection releases the lock even when a migration fails.
     await client.end({ timeout: 5 });

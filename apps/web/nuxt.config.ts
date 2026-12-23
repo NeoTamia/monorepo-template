@@ -22,6 +22,8 @@ export default defineNuxtConfig({
       },
     },
   },
-  typescript: { strict: true, typeCheck: true },
+  // Type checking runs in `bun run typecheck` (bun check + @vue/content-mapper): Nuxt's built-in
+  // checker uses vue-tsc, which cannot run on TypeScript 7.
+  typescript: { strict: true, typeCheck: false },
   vite: { plugins: [tailwindcss()] },
 });

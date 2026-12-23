@@ -1,8 +1,16 @@
 # Docker deployment
 
+## Images
+
+`docker/Dockerfile` builds the production `api` and `web` targets from the repository root, for example `docker build -f docker/Dockerfile --target api .`. Both run as the unprivileged `bun` user and install dependencies with the frozen lockfile and without lifecycle scripts.
+
+`docker/Dockerfile.dev` builds the development image used by `compose.yaml` and the devcontainer. It contains Bun, Git and curl but no source code: the repository is bind-mounted at `/workspace`.
+
 ## Local stack
 
-Run `docker compose up --build`. PostgreSQL starts first; the API applies pending migrations under a session advisory lock on a dedicated connection before listening, then the web service starts after API readiness succeeds.
+Run `docker compose up --build`. PostgreSQL starts first and a one-shot `deps` service syncs the `node_modules` volumes with the lockfile. The API then runs `bun --watch` and applies pending migrations under a session advisory lock on a dedicated connection before listening; the Nuxt dev server starts after API readiness succeeds. Both reload when files change on the host.
+
+Dependencies live in named volumes rather than in the host checkout, so host and container installs never mix. After changing dependencies, run `docker compose up deps`; to start from a clean install, remove the volumes with `docker compose down --volumes`, which also deletes the local database.
 
 Concurrent API starts wait up to 60 seconds for the migration lock. Failed migrations roll back and prevent API startup. Compose restarts the failed API. The API database role needs schema migration privileges; use a separate deployment role in derived projects that require stricter privilege separation.
 

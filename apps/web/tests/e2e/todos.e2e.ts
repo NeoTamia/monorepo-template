@@ -12,7 +12,7 @@ test("persists the todo lifecycle", async ({ page }) => {
   await page.getByRole("button", { name: "Mark Verify the complete stack as complete" }).click();
   await expect(page.getByText("1 of 1 done")).toBeVisible();
 
-  page.on("dialog", (dialog) => dialog.accept());
+  page.on("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Delete Verify the complete stack" }).click();
   await expect(page.getByText("Nothing waiting on you.")).toBeVisible();
 });
