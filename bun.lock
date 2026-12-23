@@ -48,7 +48,9 @@
       },
       "devDependencies": {
         "@neotamia/monorepo-template-config": "workspace:*",
+        "@neotamia/monorepo-template-database": "workspace:*",
         "@nuxt/test-utils": "catalog:",
+        "@playwright/test": "catalog:",
         "@tailwindcss/vite": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
