@@ -14,7 +14,7 @@ jobs:
     name: Release Please
     # The template itself is never released: only the projects generated from it are.
     if: ${{ !github.event.repository.is_template }}
-    uses: NeoTamia/actions/.github/workflows/release-please.yml@19c096d7414b3b1756eea45e5aa5c7a3eaed3455 # main
+    uses: NeoTamia/actions/.github/workflows/release-please.yml@85f5796ea633fa6c562739c15e8a0597e7b511b3 # main
     permissions:
       contents: write
       pull-requests: write
@@ -55,16 +55,14 @@ jobs:
 
   # One release pull request can release several components at once (api, web, contracts,
   # database). Their tags all point to the same commit of dev, so a single GitFlow promotion to
-  # main covers them; running it once per component would race on pushes to main.
+  # main covers them (release/api-v1.2.0+web-v0.4.0); one run per component would race on main.
   gitflow-release:
     name: GitFlow release
     needs: release-please
     if: ${{ needs.release-please.outputs.releases_created == 'true' }}
-    uses: NeoTamia/actions/.github/workflows/gitflow-release.yml@19c096d7414b3b1756eea45e5aa5c7a3eaed3455 # main
+    uses: NeoTamia/actions/.github/workflows/gitflow-release.yml@85f5796ea633fa6c562739c15e8a0597e7b511b3 # main
     permissions:
       contents: write
     secrets: inherit
     with:
-      # Any tag of the batch names the release branch; the merge promotes every component.
-      tag-name: ${{ fromJSON(needs.release-please.outputs.outputs)[format('{0}--tag_name', fromJSON(needs.release-please.outputs.paths_released)[0])] }}
-      version: ${{ fromJSON(needs.release-please.outputs.outputs)[format('{0}--version', fromJSON(needs.release-please.outputs.paths_released)[0])] }}
+      tag-names: ${{ needs.release-please.outputs.tag_names }}
