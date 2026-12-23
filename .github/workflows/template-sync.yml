@@ -26,7 +26,7 @@ concurrency:
 jobs:
   sync:
     name: Pull parent template
-    uses: NeoTamia/actions/.github/workflows/template-sync.yml@main
+    uses: NeoTamia/actions/.github/workflows/template-sync.yml@85f5796ea633fa6c562739c15e8a0597e7b511b3 # main
     permissions:
       contents: write
       pull-requests: write
