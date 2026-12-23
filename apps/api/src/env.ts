@@ -28,7 +28,9 @@ async function readSecret(name: string): Promise<string | undefined> {
 export async function loadApiEnv(): Promise<ApiEnv> {
   const databaseUrl = await readSecret("DATABASE_URL");
   if (!databaseUrl) throw new Error("DATABASE_URL or DATABASE_URL_FILE is required");
-  const port = Number(process.env.API_PORT ?? "8080");
+  // Under Nook (NOOK_URL is set), HOST and PORT are the allocated route and win over .env.
+  const nook = process.env.NOOK_URL ? process.env : {};
+  const port = Number(nook.PORT ?? process.env.API_PORT ?? "8080");
   if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error("API_PORT is invalid");
   const parsedDatabaseUrl = URL.parse(databaseUrl);
   if (
@@ -47,7 +49,7 @@ export async function loadApiEnv(): Promise<ApiEnv> {
   if (!corsEntries.length || corsOrigins.length !== corsEntries.length)
     throw new Error("CORS_ORIGINS must contain HTTP origins without paths");
   return {
-    host: process.env.API_HOST ?? "0.0.0.0",
+    host: nook.HOST ?? process.env.API_HOST ?? "0.0.0.0",
     port,
     corsOrigins,
     databaseUrl,

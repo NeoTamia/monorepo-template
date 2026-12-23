@@ -7,6 +7,7 @@
       "devDependencies": {
         "@commitlint/cli": "catalog:",
         "@commitlint/config-conventional": "catalog:",
+        "@neotamia/nook-run": "catalog:",
         "@playwright/test": "catalog:",
         "@types/bun": "catalog:",
         "lefthook": "catalog:",
@@ -27,6 +28,7 @@
       },
       "devDependencies": {
         "@neotamia/monorepo-template-config": "workspace:*",
+        "@neotamia/nook-run": "catalog:",
         "@types/bun": "catalog:",
         "typescript": "catalog:",
       },
@@ -49,6 +51,7 @@
       "devDependencies": {
         "@neotamia/monorepo-template-config": "workspace:*",
         "@neotamia/monorepo-template-database": "workspace:*",
+        "@neotamia/nook-run": "catalog:",
         "@nuxt/test-utils": "catalog:",
         "@playwright/test": "catalog:",
         "@tailwindcss/vite": "catalog:",
@@ -111,6 +114,7 @@
     "@commitlint/config-conventional": "21.3.0",
     "@elysia/cors": "2.0.0-rc.1",
     "@lucide/vue": "1.96.0",
+    "@neotamia/nook-run": "1.1.0",
     "@nuxt/test-utils": "4.5.0",
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
@@ -351,6 +355,8 @@
     "@neotamia/monorepo-template-test-utils": ["@neotamia/monorepo-template-test-utils@workspace:packages/test-utils"],
 
     "@neotamia/monorepo-template-web": ["@neotamia/monorepo-template-web@workspace:apps/web"],
+
+    "@neotamia/nook-run": ["@neotamia/nook-run@1.1.0", "", { "bin": { "nook-run": "bin/nook-run.js" } }, "sha512-6yD12MwysQyDVvqGajLny7gwFBoVo6VF9oSduZxevOO9N7KHaMvlFfiDWSrKY+0lU7+ctc4aHcAGQjnoM7lyag=="],
 
     "@nodelib/fs.scandir": ["@nodelib/fs.scandir@2.1.5", "", { "dependencies": { "@nodelib/fs.stat": "2.0.5", "run-parallel": "^1.1.9" } }, "sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g=="],
 

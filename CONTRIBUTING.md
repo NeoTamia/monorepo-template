@@ -15,7 +15,7 @@ docker compose up -d postgres
 bun run db:migrate
 ```
 
-Start the apps with `bun run dev`, or with `nook run` for local HTTPS URLs (see the README).
+Start the apps with `bun run dev`. With Nook installed, it serves them on local HTTPS URLs (see the README).
 Keep personal Nook overrides in `nook.local.toml`, which Git ignores.
 
 Alternatively, open the repository in its devcontainer, which provides Bun, Git and PostgreSQL and

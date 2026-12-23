@@ -1,5 +1,6 @@
-# Nook workspace: `nook run` here starts the API and the web app behind local
-# HTTPS routes. Each app keeps its own nook.toml for standalone `nook run`.
+# Nook workspace for the Turbo runner: `bun run dev` starts Turbo through
+# `nook-run --runner`, and each app's `dev` script joins the session through
+# `nook-run`. Each app keeps its own nook.toml for a standalone `bun run dev`.
 format_version = 2
 name = "monorepo-template"
 

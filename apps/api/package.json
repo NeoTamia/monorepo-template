@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "bun build src/index.ts --outdir dist --target bun && mkdir -p migrations && cp -R ../../packages/database/migrations/. migrations/",
-    "dev": "bun --watch src/index.ts",
-    "dev:nook": "API_HOST=$HOST API_PORT=$PORT bun --env-file=../../.env --watch src/index.ts",
+    "dev": "nook-run -- bun --watch src/index.ts",
     "start": "bun dist/index.js",
     "test:coverage": "bun test --coverage tests/unit tests/integration",
     "test:integration": "bun test tests/integration",
@@ -22,6 +21,7 @@
   },
   "devDependencies": {
     "@neotamia/monorepo-template-config": "workspace:*",
+    "@neotamia/nook-run": "catalog:",
     "@types/bun": "catalog:",
     "typescript": "catalog:"
   }

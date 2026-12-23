@@ -1,5 +1,6 @@
 {
   "$schema": "https://v2-11-17.turborepo.dev/schema.json",
+  "globalPassThroughEnv": ["NOOK_WORKSPACE_SESSION"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

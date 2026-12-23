@@ -173,22 +173,27 @@ readiness.
 
 #### Local HTTPS URLs with Nook
 
-With [Nook](https://github.com/NeoTamia/NTNook) and its Caddy prepared, run from the repository root:
+The `dev` scripts go through [`@neotamia/nook-run`](https://github.com/NeoTamia/NTNook). With
+Nook and its Caddy prepared, `bun run dev` serves the frontend at
+<https://web.monorepo-template.localhost> and the API at <https://api.monorepo-template.localhost>;
+Nook allocates the ports and prints the URLs. Without Nook, the same command warns and falls back
+to the localhost ports above.
 
-```sh
-nook run                 # API and frontend
-nook run --only api      # one app from the workspace
-nook run --worktree      # isolated URLs for a concurrent Git worktree
+At the root, `nook-run --runner` keeps Turbo as the task runner and each app's `dev` script joins
+its session. The root `nook.toml` declares the apps, points the frontend at the API and lets the
+API accept `*.monorepo-template.localhost` origins. Both apps still read the root `.env` for
+everything else. `bun run dev` inside `apps/api` or `apps/web` starts that app alone with the same
+URL; a standalone frontend uses the `NUXT_*_API_BASE_URL` values from `.env`.
+
+Put personal settings in an ignored root `nook.local.toml`. For a concurrent Git worktree, isolate
+its URLs with:
+
+```toml
+format_version = 2
+worktree = true
 ```
 
-The frontend is served at <https://web.monorepo-template.localhost> and the API at
-<https://api.monorepo-template.localhost>; Nook allocates the ports and prints the URLs. The root
-`nook.toml` points the frontend at the API and lets the API accept `*.monorepo-template.localhost`
-origins. Both apps still read the root `.env` for everything else.
-
-`nook run` inside `apps/api` or `apps/web` starts that app alone with the same URL. A standalone
-frontend uses the `NUXT_*_API_BASE_URL` values from `.env`. Worktree mode isolates names and
-processes, not the database. Put personal settings in an ignored `nook.local.toml`.
+Worktree mode isolates names and processes, not the database.
 
 Run the complete stack in containers, with hot reload of the bind-mounted source, with:
 

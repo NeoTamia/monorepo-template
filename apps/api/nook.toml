@@ -1,4 +1,2 @@
 format_version = 1
 name = "api.monorepo-template"
-# dev:nook maps Nook's HOST/PORT to API_HOST/API_PORT and loads the root .env.
-command = ["bun", "run", "dev:nook"]
