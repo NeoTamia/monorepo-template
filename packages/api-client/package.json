@@ -1,5 +1,5 @@
 {
-  "name": "@neotamia/monorepo-template-sdk",
+  "name": "@neotamia/monorepo-template-api-client",
   "version": "0.0.0",
   "private": true,
   "type": "module",

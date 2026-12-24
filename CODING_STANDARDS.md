@@ -18,7 +18,7 @@
   server-side. Generate request IDs on the server.
 - Give every route its `params`, `query`, `body` and `response` schemas: they drive request validation, the OpenAPI
   document served at `/openapi` and the Eden client types.
-- Call the API from frontends through `packages/sdk`. Its Eden client takes `App` from the declarations the API build
+- Call the API from frontends through `packages/api-client`. Its Eden client takes `App` from the declarations the API build
   writes (`apps/api/dist/index.d.ts`), never from the API sources. Keep Eden out of `apps/web`'s own dependencies:
   next to its TypeScript 6 alias, Bun would install a second Elysia whose types no longer match the API's.
   `bun run dev` rewrites those declarations on every API change (`dev:types`), so the web types follow live.
