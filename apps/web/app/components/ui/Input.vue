@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import type { HTMLAttributes, InputHTMLAttributes } from "vue";
-import { cn } from "~/lib/utils";
+  import type { HTMLAttributes, InputHTMLAttributes } from "vue";
+  import { cn } from "~/lib/utils";
 
-interface Props {
-  class?: HTMLAttributes["class"];
-  disabled?: boolean;
-  id?: string;
-  maxlength?: InputHTMLAttributes["maxlength"];
-  placeholder?: string;
-  required?: boolean;
-  type?: string;
-}
+  interface Props {
+    class?: HTMLAttributes["class"];
+    disabled?: boolean;
+    id?: string;
+    maxlength?: InputHTMLAttributes["maxlength"];
+    placeholder?: string;
+    required?: boolean;
+    type?: string;
+  }
 
-const props = withDefaults(defineProps<Props>(), { type: "text" });
-const model = defineModel<string>({ default: "" });
+  const props = withDefaults(defineProps<Props>(), { type: "text" });
+  const model = defineModel<string>({ default: "" });
 </script>
 
 <template>
@@ -23,7 +23,7 @@ const model = defineModel<string>({ default: "" });
     :class="
       cn(
         'h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-base text-slate-950 outline-none transition-[border-color,box-shadow] placeholder:text-slate-500 focus:border-slate-700 focus:ring-2 focus:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
-        props.class,
+        props.class
       )
     "
     :disabled="props.disabled"

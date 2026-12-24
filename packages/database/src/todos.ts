@@ -14,10 +14,7 @@ function toTodo(row: typeof todos.$inferSelect): Todo {
 export function createTodoRepository(db: Database) {
   return {
     async create(input: CreateTodo): Promise<Todo> {
-      const [row] = await db
-        .insert(todos)
-        .values({ id: crypto.randomUUID(), title: input.title.trim() })
-        .returning();
+      const [row] = await db.insert(todos).values({ id: crypto.randomUUID(), title: input.title.trim() }).returning();
       if (!row) throw new Error("Todo insert returned no row");
       return toTodo(row);
     },

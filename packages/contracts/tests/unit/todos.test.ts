@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Value } from "@sinclair/typebox/value";
+import { Value } from "typebox/value";
 import { CreateTodoSchema, TodoSchema, UpdateTodoSchema } from "@/todos";
 
 describe("todo contracts", () => {
@@ -11,7 +11,7 @@ describe("todo contracts", () => {
         completed: false,
         createdAt: "2026-08-23T10:00:00.000Z",
         updatedAt: "2026-08-23T10:00:00.000Z",
-      }),
+      })
     ).toBe(true);
   });
 
