@@ -16,6 +16,7 @@ x-workspace: &workspace
     - config-node-modules:/workspace/packages/config/node_modules
     - contracts-node-modules:/workspace/packages/contracts/node_modules
     - database-node-modules:/workspace/packages/database/node_modules
+    - sdk-node-modules:/workspace/packages/sdk/node_modules
     - test-utils-node-modules:/workspace/packages/test-utils/node_modules
 
 services:
@@ -108,4 +109,5 @@ volumes:
   config-node-modules:
   contracts-node-modules:
   database-node-modules:
+  sdk-node-modules:
   test-utils-node-modules:

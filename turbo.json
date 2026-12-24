@@ -8,6 +8,11 @@
     },
     "dev": {
       "cache": false,
+      "dependsOn": ["^build"],
+      "persistent": true
+    },
+    "dev:types": {
+      "cache": false,
       "persistent": true
     },
     "test:coverage": {

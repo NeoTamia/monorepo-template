@@ -66,6 +66,10 @@
     "packages/database": {
       "component": "database",
       "release-type": "node"
+    },
+    "packages/sdk": {
+      "component": "sdk",
+      "release-type": "node"
     }
   },
   "plugins": [

@@ -3,9 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts"
+    }
+  },
   "scripts": {
-    "build": "bun build src/index.ts --outdir dist --target bun && mkdir -p migrations && cp -R ../../packages/database/migrations/. migrations/",
+    "build": "bun build src/index.ts --outdir dist --target bun --dts && mkdir -p migrations && cp -R ../../packages/database/migrations/. migrations/",
     "dev": "nook-run -- bun --watch src/index.ts",
+    "dev:types": "bun build src/index.ts --outdir dist --target bun --dts --watch --no-clear-screen",
     "start": "bun dist/index.js",
     "test:coverage": "bun test --coverage tests/unit tests/integration",
     "test:integration": "bun test tests/integration",
@@ -14,6 +20,7 @@
   },
   "dependencies": {
     "@elysia/cors": "catalog:",
+    "@elysia/openapi": "catalog:",
     "@neotamia/monorepo-template-contracts": "workspace:*",
     "@neotamia/monorepo-template-database": "workspace:*",
     "drizzle-orm": "catalog:",
