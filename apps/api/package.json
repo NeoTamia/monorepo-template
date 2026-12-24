@@ -5,23 +5,24 @@
   "type": "module",
   "scripts": {
     "build": "bun build src/index.ts --outdir dist --target bun && mkdir -p migrations && cp -R ../../packages/database/migrations/. migrations/",
-    "dev": "bun --watch src/index.ts",
+    "dev": "nook-run -- bun --watch src/index.ts",
     "start": "bun dist/index.js",
     "test:coverage": "bun test --coverage tests/unit tests/integration",
     "test:integration": "bun test tests/integration",
     "test:unit": "bun test tests/unit",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
-    "@elysiajs/cors": "1.4.2",
+    "@elysia/cors": "catalog:",
     "@neotamia/monorepo-template-contracts": "workspace:*",
     "@neotamia/monorepo-template-database": "workspace:*",
-    "drizzle-orm": "0.45.2",
-    "elysia": "1.4.29"
+    "drizzle-orm": "catalog:",
+    "elysia": "catalog:"
   },
   "devDependencies": {
     "@neotamia/monorepo-template-config": "workspace:*",
-    "@types/bun": "1.4.0",
-    "typescript": "6.0.3"
+    "@neotamia/nook-run": "catalog:",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
   }
 }

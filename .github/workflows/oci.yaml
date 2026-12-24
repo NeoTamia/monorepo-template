@@ -5,8 +5,9 @@ on:
     branches: [dev, main]
   workflow_dispatch:
   push:
-    branches: [main]
-    tags: ["v*"]
+    # Release Please tags each component on its own (api-v1.2.0, web-v0.4.0). Only the app whose
+    # tag was pushed is published; library tags (contracts-v*, database-v*) publish no image.
+    tags: ["api-v*", "web-v*"]
 
 permissions:
   contents: read
@@ -18,29 +19,44 @@ concurrency:
 jobs:
   quality:
     name: Validate publication source
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6c
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.0
+          bun-version: 1.5.0
       - run: bun install --frozen-lockfile
-      - run: bun run format:check && bun run lint && bun run typecheck && bun run build
+      - run: bun run check
+
+  plan:
+    name: Select images
+    runs-on: ubuntu-26.04
+    outputs:
+      targets: ${{ steps.targets.outputs.value }}
+    steps:
+      - id: targets
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "value=[\"${GITHUB_REF_NAME%%-v*}\"]" >> "$GITHUB_OUTPUT"
+          else
+            echo 'value=["api", "web"]' >> "$GITHUB_OUTPUT"
+          fi
 
   publish:
-    needs: quality
+    needs: [quality, plan]
     permissions:
       contents: read
       packages: write
       id-token: write
     name: Build, scan and publish ${{ matrix.target }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        target: [api, web]
+        target: ${{ fromJSON(needs.plan.outputs.targets) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
@@ -55,6 +71,7 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
           context: .
+          file: docker/Dockerfile
           load: true
           push: false
           tags: ${{ steps.image.outputs.name }}:scan
@@ -81,11 +98,13 @@ jobs:
         run: |
           image="${{ steps.image.outputs.name }}"
           tags="$image:sha-${GITHUB_SHA}"
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            tags="$tags,$image:${GITHUB_REF_NAME#v}"
-            if [[ "$GITHUB_REF_NAME" != *-* ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            version="${GITHUB_REF_NAME#*-v}"
+            tags="$tags,$image:$version"
+            if [[ "$version" != *-* ]]; then
               tags="$tags,$image:latest"
             fi
+            echo "version=$version" >> "$GITHUB_OUTPUT"
           fi
           echo "value=$tags" >> "$GITHUB_OUTPUT"
       - name: Publish with SBOM and provenance
@@ -95,7 +114,9 @@ jobs:
         with:
           cache-from: type=gha,scope=${{ matrix.target }}
           context: .
+          file: docker/Dockerfile
           labels: |
+            org.opencontainers.image.version=${{ steps.tags.outputs.version }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           platforms: linux/amd64

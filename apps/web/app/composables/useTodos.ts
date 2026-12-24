@@ -7,9 +7,10 @@ import {
   type Todo,
   type UpdateTodo,
 } from "@neotamia/monorepo-template-contracts";
-import { Value } from "@sinclair/typebox/value";
+import type { TSchema } from "typebox";
+import { Value } from "typebox/value";
 
-function assertContract<T>(schema: Parameters<typeof Value.Check>[0], value: unknown): T {
+function assertContract<T>(schema: TSchema, value: unknown): T {
   if (!Value.Check(schema, value)) throw new Error("The API returned an invalid response.");
   return value as T;
 }

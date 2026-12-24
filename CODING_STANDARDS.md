@@ -12,14 +12,24 @@
 ## Runtime
 
 - Use the API's structured logger with named events and explicit scalar fields. Keep credentials, request bodies, headers, raw URLs and arbitrary error messages out of logs.
-- Return errors as `{ code, message, requestId }`; keep unexpected error details server-side. Generate request IDs on the server.
+- Return errors as RFC 9457 problem documents (`application/problem+json`) built with Elysia's `problem()`: a stable
+  `SCREAMING_SNAKE_CASE` `code` that clients dispatch on, its kebab-case slug as `type`, a `title` per code, `status`,
+  `detail` only for facts about this occurrence, and the `requestId` extension. Keep unexpected error details
+  server-side. Generate request IDs on the server.
 - Run migrations before serving traffic through the shared migration function, which holds a PostgreSQL session advisory lock on a dedicated connection. Keep schema changes compatible with the previous application release.
 - Keep committed migrations immutable after release. Generate the next migration from the schema and review its SQL.
 
 ## Dependencies and tooling
 
-- Pin external dependencies exactly; use `workspace:*` for internal packages. Update the Bun lockfile with manifest changes.
-- Oxlint and Oxfmt are authoritative. Keep one shared configuration and justify local exceptions.
+- Declare every external version once, exactly pinned, in the root `workspaces.catalog`; workspaces reference it with
+  `catalog:`. Use `workspace:*` for internal packages. Update the Bun lockfile with manifest changes.
+- Installs use Bun's isolated linker (`bunfig.toml`): a workspace only resolves what its own `package.json` declares.
+  `bun run deps:check` fails when a catalog package is installed twice.
+- `bun fmt`, `bun lint` and `bun check` are authoritative; Oxlint lints only Vue SFCs, which `bun lint` cannot parse yet. Keep one shared configuration in `bunfig.toml`
+  and justify local exceptions.
+- Type checking uses TypeScript 7. `apps/web` checks Vue SFCs through `@vue/content-mapper`, and maps
+  its `typescript` dependency to `@typescript/typescript6` only because Vue's SFC compiler still needs
+  the TypeScript 6 JavaScript API to resolve imported prop types; TypeScript 7 is `@typescript/native`.
 - Keep Docker builds reproducible with the frozen lockfile and pinned base images. Copy every workspace manifest before installing dependencies.
 
 ## Writing

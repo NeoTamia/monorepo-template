@@ -1,8 +1,4 @@
-import {
-  createDatabase,
-  createTodoRepository,
-  runMigrations,
-} from "@neotamia/monorepo-template-database";
+import { createDatabase, createTodoRepository, runMigrations } from "@neotamia/monorepo-template-database";
 import { sql } from "drizzle-orm";
 import { createApp } from "./app";
 import { loadApiEnv } from "./env";
@@ -27,8 +23,10 @@ try {
   log("info", "migrations.started");
   await runMigrations(env.databaseUrl);
   log("info", "migrations.completed");
-  app.listen({ hostname: env.host, port: env.port });
-  log("info", "server.started", { host: env.host, port: env.port });
+  // Elysia 2 compiles routes asynchronously and calls back only once the server is listening.
+  app.listen({ hostname: env.host, port: env.port }, () =>
+    log("info", "server.started", { host: env.host, port: env.port })
+  );
 } catch (error) {
   log("error", "startup.failed", {
     errorType: error instanceof Error ? error.name : "UnknownError",
@@ -53,6 +51,8 @@ async function shutdown(): Promise<void> {
   } finally {
     clearTimeout(deadline);
   }
+  // `bun --watch` keeps the process alive after its event loop drains.
+  process.exit();
 }
 
 process.once("SIGINT", shutdown);

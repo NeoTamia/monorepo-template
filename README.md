@@ -101,7 +101,7 @@ apps/api            Elysia HTTP application
 apps/web            Nuxt SSR application
 packages/contracts  framework-independent TypeBox DTOs
 packages/database   Drizzle schema, migrations and repositories
-packages/config     shared TypeScript and Oxlint configuration
+packages/config     shared TypeScript configuration
 packages/test-utils reusable test helpers
 ```
 
@@ -119,9 +119,12 @@ Elysia's `t` helper. Tests live outside production code under `tests/unit`, `tes
 
 You will need to install the following tools to run the project:
 
-- [Bun 1.4.0][bun-url] exactly.
+- [Bun 1.5.0][bun-url] exactly. With [mise](https://mise.jdx.dev/), run `mise install`.
 - [Docker Engine with Docker Compose][docker-url].
 - [Git][git-url].
+
+The repository also ships a devcontainer (`.devcontainer/`) with Bun, Git and PostgreSQL ready to
+use.
 
 ### Create a project from the template
 
@@ -129,6 +132,13 @@ Create a repository with GitHub's **Use this template** button. On the first pus
 `master`, the one-shot **Project Setup** workflow updates project names, npm package scopes, GitHub
 links and GHCR image names from the new repository owner and name. It commits the changes, then
 removes itself so derived projects do not keep template-only tooling.
+
+Then create the `dev` branch from `main`: Release Please runs on pushes to `dev`. The repository
+also needs:
+
+- the `RELEASE_PLEASE_PRIVATE_KEY` organization secret, which a private repository only receives on
+  a paid GitHub plan;
+- the dependency graph (Settings > Security), which the **Dependency review** check requires.
 
 ### Installation
 
@@ -168,7 +178,31 @@ The frontend is available at <http://localhost:3000> and the API at
 <http://localhost:8080>. `GET /health` reports process liveness and `GET /ready` reports database
 readiness.
 
-Run the complete stack in containers with:
+#### Local HTTPS URLs with Nook
+
+The `dev` scripts go through [`@neotamia/nook-run`](https://github.com/NeoTamia/NTNook). With
+Nook and its Caddy prepared, `bun run dev` serves the frontend at
+<https://web.monorepo-template.localhost> and the API at <https://api.monorepo-template.localhost>;
+Nook allocates the ports and prints the URLs. Without Nook, the same command warns and falls back
+to the localhost ports above.
+
+At the root, `nook-run --runner` keeps Turbo as the task runner and each app's `dev` script joins
+its session. The root `nook.toml` declares the apps, points the frontend at the API and lets the
+API accept `*.monorepo-template.localhost` origins. Both apps still read the root `.env` for
+everything else. `bun run dev` inside `apps/api` or `apps/web` starts that app alone with the same
+URL; a standalone frontend uses the `NUXT_*_API_BASE_URL` values from `.env`.
+
+Put personal settings in an ignored root `nook.local.toml`. For a concurrent Git worktree, isolate
+its URLs with:
+
+```toml
+format_version = 2
+worktree = true
+```
+
+Worktree mode isolates names and processes, not the database.
+
+Run the complete stack in containers, with hot reload of the bind-mounted source, with:
 
 ```sh
 docker compose up --build
@@ -182,7 +216,7 @@ Stop it without deleting PostgreSQL data with `docker compose down`. Running
 ### Validation
 
 ```sh
-bun run check             # format, lint, types, unit tests and builds
+bun run check             # format, lint, types, unit tests and builds (also: bun check)
 bun run test:integration  # requires the test PostgreSQL database
 bun run test:e2e          # API and Nuxt browser journeys
 ```
@@ -210,13 +244,18 @@ The API and packages emit their artifacts to `dist`. Nuxt emits its Bun-compatib
 
 ## Containers and releases
 
-The `Dockerfile` produces separate `api` and `web` targets. The API applies migrations under a PostgreSQL advisory lock before listening. `compose.yaml` is intended for
-local development. `compose.production.yaml` demonstrates digest-pinned deployment with read-only
+`docker/Dockerfile` produces separate production `api` and `web` targets and
+`docker/Dockerfile.dev` the development image. The API applies migrations under a PostgreSQL
+advisory lock before listening. `compose.yaml` runs the development stack with hot reload. `compose.production.yaml` demonstrates digest-pinned deployment with read-only
 containers, file-backed secrets and separated networks. See [Docker deployment](deploy/README.md) for setup and updates.
 
 Pull requests and pushes run quality, integration, browser and security workflows. Release Please
-tracks Conventional Commits on `dev`; NeoTamia's reusable GitFlow workflow promotes releases to
-`main`. GHCR images receive immutable commit and SemVer tags, SBOMs and provenance.
+tracks Conventional Commits on `dev` and versions each component on its own: `api`, `web`,
+`contracts` and `database` get their own tag (`api-v1.2.0`) and `CHANGELOG.md`, so a change in one
+app never bumps the others. A change in a shared package releases it and bumps the apps that depend
+on it. NeoTamia's reusable GitFlow workflow promotes releases to `main`. An `api-v*` or `web-v*` tag
+publishes only that image to GHCR, with SemVer and commit tags, SBOMs and provenance. The template
+repository itself is never released.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -275,7 +314,7 @@ information.
 [product-screenshot]: https://avatars.githubusercontent.com/u/116024069?s=200&v=4
 [contributing-url]: CONTRIBUTING.md
 [security-url]: SECURITY.md
-[bun]: https://img.shields.io/badge/bun_1.4-%23000000.svg?style=for-the-badge&logo=bun&logoColor=white
+[bun]: https://img.shields.io/badge/bun_1.5-%23000000.svg?style=for-the-badge&logo=bun&logoColor=white
 [bun-url]: https://bun.sh/
 [elysia]: https://img.shields.io/badge/elysia_1.4-%23F06292.svg?style=for-the-badge&logo=bun&logoColor=white
 [elysia-url]: https://elysiajs.com/

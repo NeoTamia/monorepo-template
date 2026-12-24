@@ -7,7 +7,7 @@
     "tsconfig"
   ],
   "exports": {
-    "./oxlint/base.json": "./oxlint/base.json",
+    "./oxlint/vue.json": "./oxlint/vue.json",
     "./tsconfig/base.json": "./tsconfig/base.json"
   }
 }
