@@ -1,4 +1,4 @@
 <template>
   <NuxtRouteAnnouncer />
-  <TodosTodoWorkspace />
+  <NuxtPage />
 </template>

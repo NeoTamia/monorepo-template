@@ -1,3 +1,4 @@
+export type { App } from "./app";
 import { createDatabase, createTodoRepository, runMigrations } from "@neotamia/monorepo-template-database";
 import { sql } from "drizzle-orm";
 import { createApp } from "./app";

@@ -99,6 +99,7 @@ slice of a derived project while preserving the package boundaries.
 ```text
 apps/api            Elysia HTTP application
 apps/web            Nuxt SSR application
+packages/api-client typed Eden client built from the API declarations
 packages/contracts  framework-independent TypeBox DTOs
 packages/database   Drizzle schema, migrations and repositories
 packages/config     shared TypeScript configuration
@@ -106,7 +107,10 @@ packages/test-utils reusable test helpers
 ```
 
 The API and frontend consume the same TypeBox schemas without coupling the shared package to
-Elysia's `t` helper. Tests live outside production code under `tests/unit`, `tests/integration` and
+Elysia's `t` helper. The API build writes its type declarations to `apps/api/dist/index.d.ts`; the
+`api-client` package wraps them in an Eden client, so the frontend calls typed routes without
+importing the API sources. The API serves its OpenAPI reference at `/openapi` (document at
+`/openapi/json`). Tests live outside production code under `tests/unit`, `tests/integration` and
 `tests/e2e`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -251,9 +255,11 @@ containers, file-backed secrets and separated networks. See [Docker deployment](
 
 Pull requests and pushes run quality, integration, browser and security workflows. Release Please
 tracks Conventional Commits on `dev` and versions each component on its own: `api`, `web`,
-`contracts` and `database` get their own tag (`api-v1.2.0`) and `CHANGELOG.md`, so a change in one
-app never bumps the others. A change in a shared package releases it and bumps the apps that depend
-on it. NeoTamia's reusable GitFlow workflow promotes releases to `main`. An `api-v*` or `web-v*` tag
+`api-client`, `contracts` and `database` get their own tag (`api-v1.2.0`) and `CHANGELOG.md`, so a
+change in one component only releases it and what depends on it. A change in a shared package
+releases it and bumps the apps that depend on it. `api-client` embeds the API's types, so an API
+release also releases `api-client`, ready to publish when an API goes public, and patches `web`,
+which depends on it. NeoTamia's reusable GitFlow workflow promotes releases to `main`. An `api-v*` or `web-v*` tag
 publishes only that image to GHCR, with SemVer and commit tags, SBOMs and provenance. The template
 repository itself is never released.
 

@@ -1,4 +1,5 @@
 import { cors } from "@elysia/cors";
+import { openapi } from "@elysia/openapi";
 import {
   ApiProblemSchema,
   CreateTodoSchema,
@@ -8,7 +9,9 @@ import {
   UpdateTodoSchema,
 } from "@neotamia/monorepo-template-contracts";
 import type { TodoRepository } from "@neotamia/monorepo-template-database";
+import { Type } from "typebox";
 import { Elysia, NotFound, ParseError, ValidationError, problem, setupTypebox } from "elysia";
+import { version } from "../package.json";
 import { log } from "./logger";
 
 // Routes use the shared TypeBox contracts instead of Elysia's `t`, so a bundled build would drop
@@ -22,6 +25,9 @@ export interface AppDependencies {
 }
 
 const todoNotFound = { code: "TODO_NOT_FOUND", title: "Todo not found" } as const;
+
+// Scalar reference at /openapi and the OpenAPI 3.1 document at /openapi/json, built from the route schemas.
+const docs = openapi({ documentation: { info: { title: "Monorepo template API", version } } });
 
 export function createApp(dependencies: AppDependencies) {
   const requests = new WeakMap<Request, { requestId: string; startedAt: number }>();
@@ -82,6 +88,7 @@ export function createApp(dependencies: AppDependencies) {
         credentials: true,
       })
     )
+    .use(docs)
     .get("/health", () => ({ status: "ok" as const }))
     .get("/ready", async ({ request }) => {
       const ready = await dependencies.isDatabaseReady();
@@ -118,11 +125,14 @@ export function createApp(dependencies: AppDependencies) {
         )
         .delete(
           "/:id",
-          { params: TodoIdParamsSchema, response: { 404: ApiProblemSchema } },
-          async ({ params, request }) =>
+          { params: TodoIdParamsSchema, response: { 204: Type.Void(), 404: ApiProblemSchema } },
+          async ({ params, request, status }) =>
             (await dependencies.todos.remove(params.id))
-              ? new Response(null, { status: 204 })
+              ? status(204, undefined)
               : problemOf(request, 404, todoNotFound)
         )
     );
 }
+
+// The web app and other clients import this type through the declarations `bun run build` writes.
+export type App = ReturnType<typeof createApp>;
