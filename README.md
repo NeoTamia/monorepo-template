@@ -255,9 +255,11 @@ containers, file-backed secrets and separated networks. See [Docker deployment](
 
 Pull requests and pushes run quality, integration, browser and security workflows. Release Please
 tracks Conventional Commits on `dev` and versions each component on its own: `api`, `web`,
-`api-client`, `contracts` and `database` get their own tag (`api-v1.2.0`) and `CHANGELOG.md`, so a change in one
-app never bumps the others. A change in a shared package releases it and bumps the apps that depend
-on it. NeoTamia's reusable GitFlow workflow promotes releases to `main`. An `api-v*` or `web-v*` tag
+`api-client`, `contracts` and `database` get their own tag (`api-v1.2.0`) and `CHANGELOG.md`, so a
+change in one component only releases it and what depends on it. A change in a shared package
+releases it and bumps the apps that depend on it. `api-client` embeds the API's types, so an API
+release also releases `api-client`, ready to publish when an API goes public, and patches `web`,
+which depends on it. NeoTamia's reusable GitFlow workflow promotes releases to `main`. An `api-v*` or `web-v*` tag
 publishes only that image to GHCR, with SemVer and commit tags, SBOMs and provenance. The template
 repository itself is never released.
 

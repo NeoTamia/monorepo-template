@@ -5,7 +5,7 @@
 - Keep TypeScript strict. Narrow `unknown` at external boundaries and use `import type` for type-only imports.
 - Give non-trivial exported functions explicit return types where this does not erase framework inference.
 - Explain necessary type assertions and lint suppressions at their use site. Fix types instead of hiding errors.
-- Applications consume packages; packages do not import applications. Browser code must not import database or server-only code.
+- Applications consume packages; packages do not import applications (`api-client` imports only the API's generated declarations). Browser code must not import database or server-only code.
 - Keep shared runtime contracts independent of HTTP frameworks and persistence. Expose package APIs through package exports.
 - Keep environment access in startup/configuration code. Validate required configuration before opening a listener.
 
