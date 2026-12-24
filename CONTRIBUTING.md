@@ -36,6 +36,11 @@ only exposes what a workspace declares, and `bun run deps:check` rejects duplica
 - Open ordinary pull requests against `dev`.
 - Release Please versions each app and shipped package on its own (`api-v1.2.0`, `contracts-v0.3.0`),
   with a `CHANGELOG.md` per component, and the NeoTamia GitFlow workflow promotes releases.
+- A commit counts for a component only through the files it changes under that component's
+  directory. Root-only changes (the catalog in `package.json`, `bun.lock`, `docker/`, workflows)
+  release nothing on their own. To ship one, push an empty commit to `dev`, for example
+  `git commit --allow-empty -m "fix(docker): ship the new base image"`: Release Please counts an
+  empty commit for every component, so each one gets a patch release.
 
 ## Quality commands
 

@@ -133,6 +133,13 @@ Create a repository with GitHub's **Use this template** button. On the first pus
 links and GHCR image names from the new repository owner and name. It commits the changes, then
 removes itself so derived projects do not keep template-only tooling.
 
+Then create the `dev` branch from `main`: Release Please runs on pushes to `dev`. The repository
+also needs:
+
+- the `RELEASE_PLEASE_PRIVATE_KEY` organization secret, which a private repository only receives on
+  a paid GitHub plan;
+- the dependency graph (Settings > Security), which the **Dependency review** check requires.
+
 ### Installation
 
 Clone the project and install its locked dependencies.
