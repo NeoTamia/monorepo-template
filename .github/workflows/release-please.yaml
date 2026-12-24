@@ -14,7 +14,7 @@ jobs:
     name: Release Please
     # The template itself is never released: only the projects generated from it are.
     if: ${{ !github.event.repository.is_template }}
-    uses: NeoTamia/actions/.github/workflows/release-please.yml@85f5796ea633fa6c562739c15e8a0597e7b511b3 # main
+    uses: NeoTamia/actions/.github/workflows/release-please.yml@8b0afe8e7a20fe7bd6e2430c36bb2250ba2d965b # main
     permissions:
       contents: write
       pull-requests: write
@@ -60,7 +60,7 @@ jobs:
     name: GitFlow release
     needs: release-please
     if: ${{ needs.release-please.outputs.releases_created == 'true' }}
-    uses: NeoTamia/actions/.github/workflows/gitflow-release.yml@85f5796ea633fa6c562739c15e8a0597e7b511b3 # main
+    uses: NeoTamia/actions/.github/workflows/gitflow-release.yml@8b0afe8e7a20fe7bd6e2430c36bb2250ba2d965b # main
     permissions:
       contents: write
     secrets: inherit
