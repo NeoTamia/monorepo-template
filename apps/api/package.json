@@ -24,7 +24,8 @@
     "@neotamia/monorepo-template-contracts": "workspace:*",
     "@neotamia/monorepo-template-database": "workspace:*",
     "drizzle-orm": "catalog:",
-    "elysia": "catalog:"
+    "elysia": "catalog:",
+    "typebox": "catalog:"
   },
   "devDependencies": {
     "@neotamia/monorepo-template-config": "workspace:*",

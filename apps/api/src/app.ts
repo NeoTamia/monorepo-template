@@ -9,6 +9,7 @@ import {
   UpdateTodoSchema,
 } from "@neotamia/monorepo-template-contracts";
 import type { TodoRepository } from "@neotamia/monorepo-template-database";
+import { Type } from "typebox";
 import { Elysia, NotFound, ParseError, ValidationError, problem, setupTypebox } from "elysia";
 import { version } from "../package.json";
 import { log } from "./logger";
@@ -124,10 +125,10 @@ export function createApp(dependencies: AppDependencies) {
         )
         .delete(
           "/:id",
-          { params: TodoIdParamsSchema, response: { 404: ApiProblemSchema } },
-          async ({ params, request }) =>
+          { params: TodoIdParamsSchema, response: { 204: Type.Void(), 404: ApiProblemSchema } },
+          async ({ params, request, status }) =>
             (await dependencies.todos.remove(params.id))
-              ? new Response(null, { status: 204 })
+              ? status(204, undefined)
               : problemOf(request, 404, todoNotFound)
         )
     );
