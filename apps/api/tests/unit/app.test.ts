@@ -2,12 +2,13 @@ import { describe, expect, mock, test } from "bun:test";
 import type { TodoRepository } from "@neotamia/monorepo-template-database";
 import { createApp } from "@/app";
 
+const createdAt = new Date("2026-08-23T10:00:00.000Z");
 const todo = {
   id: "89a26784-421d-4ad2-8072-3a926109de8e",
   title: "Ship the template",
   completed: false,
-  createdAt: "2026-08-23T10:00:00.000Z",
-  updatedAt: "2026-08-23T10:00:00.000Z",
+  createdAt,
+  updatedAt: createdAt,
 };
 
 function repository(): TodoRepository {
@@ -40,7 +41,9 @@ describe("API", () => {
     });
     const response = await app.handle(new Request("http://localhost/api/v1/todos/"));
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual([todo]);
+    expect(await response.json()).toEqual([
+      { ...todo, createdAt: createdAt.toISOString(), updatedAt: createdAt.toISOString() },
+    ]);
   });
 
   describe("errors are RFC 9457 problems", () => {

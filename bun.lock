@@ -21,10 +21,12 @@
       "version": "0.0.0",
       "dependencies": {
         "@elysia/cors": "catalog:",
+        "@elysia/openapi": "catalog:",
         "@neotamia/monorepo-template-contracts": "workspace:*",
         "@neotamia/monorepo-template-database": "workspace:*",
         "drizzle-orm": "catalog:",
         "elysia": "catalog:",
+        "typebox": "catalog:",
       },
       "devDependencies": {
         "@neotamia/monorepo-template-config": "workspace:*",
@@ -39,12 +41,12 @@
       "dependencies": {
         "@lucide/vue": "catalog:",
         "@neotamia/monorepo-template-contracts": "workspace:*",
+        "@neotamia/monorepo-template-sdk": "workspace:*",
         "class-variance-authority": "catalog:",
         "clsx": "catalog:",
         "nuxt": "catalog:",
         "reka-ui": "catalog:",
         "tailwind-merge": "catalog:",
-        "typebox": "catalog:",
         "vue": "catalog:",
         "vue-router": "catalog:",
       },
@@ -96,6 +98,19 @@
         "typescript": "catalog:",
       },
     },
+    "packages/sdk": {
+      "name": "@neotamia/monorepo-template-sdk",
+      "version": "0.0.0",
+      "dependencies": {
+        "@elysia/eden": "catalog:",
+      },
+      "devDependencies": {
+        "@neotamia/monorepo-template-api": "workspace:*",
+        "@neotamia/monorepo-template-config": "workspace:*",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "packages/test-utils": {
       "name": "@neotamia/monorepo-template-test-utils",
       "version": "0.0.0",
@@ -113,6 +128,8 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@elysia/cors": "2.0.0-rc.1",
+    "@elysia/eden": "2.0.0-rc.2",
+    "@elysia/openapi": "2.0.0-rc.2",
     "@lucide/vue": "1.96.0",
     "@neotamia/nook-run": "1.1.0",
     "@nuxt/test-utils": "4.5.0",
@@ -256,6 +273,10 @@
 
     "@elysia/cors": ["@elysia/cors@2.0.0-rc.1", "", { "peerDependencies": { "elysia": ">= 2.0.0-rc.0" } }, "sha512-VCYPE0lcmsbqTJW2n5TVepDMvZbi8onsUU9d3iEm4Am56aAazobUtiSlZYCkHuQHvckRZEhQ6FepsvtA1DM4FQ=="],
 
+    "@elysia/eden": ["@elysia/eden@2.0.0-rc.2", "", { "peerDependencies": { "elysia": ">= 2.0.0-rc.0" } }, "sha512-IJPW11XPsVBnioG9gBTHGsK8fiyq9e1oe39a97athqW9vOoVIGxlv7iFC0pHDxGxY+0Hq6VeTNHknc7gZAFF3A=="],
+
+    "@elysia/openapi": ["@elysia/openapi@2.0.0-rc.2", "", { "peerDependencies": { "elysia": ">= 2.0.0-rc.0" } }, "sha512-1VtAJoyAWSocwvYq8fplbk6GcTuQv+0o9EHLZE2IIkn87rhKdqxMZVklJoVjmuut/wBmdmO/3AE7LbK/4h8LhQ=="],
+
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.28.2", "", { "os": "aix", "cpu": "ppc64" }, "sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ=="],
 
     "@esbuild/android-arm": ["@esbuild/android-arm@0.28.2", "", { "os": "android", "cpu": "arm" }, "sha512-kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg=="],
@@ -351,6 +372,8 @@
     "@neotamia/monorepo-template-contracts": ["@neotamia/monorepo-template-contracts@workspace:packages/contracts"],
 
     "@neotamia/monorepo-template-database": ["@neotamia/monorepo-template-database@workspace:packages/database"],
+
+    "@neotamia/monorepo-template-sdk": ["@neotamia/monorepo-template-sdk@workspace:packages/sdk"],
 
     "@neotamia/monorepo-template-test-utils": ["@neotamia/monorepo-template-test-utils@workspace:packages/test-utils"],
 

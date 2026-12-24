@@ -7,6 +7,7 @@ COPY apps/web/package.json ./apps/web/
 COPY packages/config/package.json ./packages/config/
 COPY packages/contracts/package.json ./packages/contracts/
 COPY packages/database/package.json ./packages/database/
+COPY packages/sdk/package.json ./packages/sdk/
 COPY packages/test-utils/package.json ./packages/test-utils/
 RUN bun install --frozen-lockfile --ignore-scripts
 COPY . .

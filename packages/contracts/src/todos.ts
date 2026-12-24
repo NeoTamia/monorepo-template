@@ -1,17 +1,23 @@
-import { Type, type Static } from "typebox";
+import { Type, type Static, type StaticDecode } from "typebox";
 import { Format } from "typebox/format";
 
 // TypeBox 1 ships its own uuid and date-time checks; keep the contract's original rules.
 Format.Set("uuid", value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value));
 Format.Set("date-time", value => !Number.isNaN(Date.parse(value)));
 
+// ISO 8601 string on the wire, Date in code: Elysia encodes it in responses and the Eden client
+// (parseDate) hands it back as a Date.
+export const DateTimeSchema = Type.Codec(Type.String({ format: "date-time" }))
+  .Decode(value => new Date(value))
+  .Encode((value: Date) => value.toISOString());
+
 export const TodoSchema = Type.Object(
   {
     id: Type.String({ format: "uuid" }),
     title: Type.String({ minLength: 1, maxLength: 200 }),
     completed: Type.Boolean(),
-    createdAt: Type.String({ format: "date-time" }),
-    updatedAt: Type.String({ format: "date-time" }),
+    createdAt: DateTimeSchema,
+    updatedAt: DateTimeSchema,
   },
   { additionalProperties: false }
 );
@@ -48,7 +54,7 @@ export const ApiProblemSchema = Type.Object({
   requestId: Type.Optional(Type.String()),
 });
 
-export type Todo = Static<typeof TodoSchema>;
+export type Todo = StaticDecode<typeof TodoSchema>;
 export type CreateTodo = Static<typeof CreateTodoSchema>;
 export type UpdateTodo = Static<typeof UpdateTodoSchema>;
 export type ApiProblem = Static<typeof ApiProblemSchema>;
