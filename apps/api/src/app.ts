@@ -1,6 +1,6 @@
 import { cors } from "@elysia/cors";
 import {
-  ApiErrorSchema,
+  ApiProblemSchema,
   CreateTodoSchema,
   TodoIdParamsSchema,
   TodoListSchema,
@@ -8,7 +8,7 @@ import {
   UpdateTodoSchema,
 } from "@neotamia/monorepo-template-contracts";
 import type { TodoRepository } from "@neotamia/monorepo-template-database";
-import { Elysia, NotFound, ParseError, ValidationError, setupTypebox } from "elysia";
+import { Elysia, NotFound, ParseError, ValidationError, problem, setupTypebox } from "elysia";
 import { log } from "./logger";
 
 // Routes use the shared TypeBox contracts instead of Elysia's `t`, so a bundled build would drop
@@ -21,15 +21,24 @@ export interface AppDependencies {
   todos: TodoRepository;
 }
 
-const notFound = { code: "TODO_NOT_FOUND", message: "Todo not found" } as const;
+const todoNotFound = { code: "TODO_NOT_FOUND", title: "Todo not found" } as const;
 
 export function createApp(dependencies: AppDependencies) {
   const requests = new WeakMap<Request, { requestId: string; startedAt: number }>();
-  const errorBody = (request: Request, code: string, message: string) => ({
-    code,
-    message,
-    requestId: requests.get(request)?.requestId,
-  });
+  // RFC 9457 problem document (application/problem+json). `type` is the kebab-case slug of `code`.
+  const problemOf = <const Status extends number, const Code extends string, const Extension extends object = {}>(
+    request: Request,
+    status: Status,
+    { code, title }: { code: Code; title: string },
+    extension?: Extension
+  ) =>
+    problem(status, {
+      ...extension,
+      type: code.toLowerCase().replaceAll("_", "-"),
+      code,
+      title,
+      requestId: requests.get(request)?.requestId,
+    });
 
   return new Elysia()
     .onRequest(({ request, set }) => {
@@ -37,17 +46,22 @@ export function createApp(dependencies: AppDependencies) {
       requests.set(request, { requestId, startedAt: performance.now() });
       set.headers["x-request-id"] = requestId;
     })
-    .onError(({ error, request, status }) => {
+    .onError(({ error, request }) => {
       // Response validation failures (status 500) are server bugs and fall through to the generic error.
-      if (error instanceof ValidationError && error.status === 422)
-        return status(422, errorBody(request, "VALIDATION_ERROR", "Invalid request"));
-      if (error instanceof ParseError) return status(400, errorBody(request, "PARSE_ERROR", "Invalid request body"));
-      if (error instanceof NotFound) return status(404, errorBody(request, "NOT_FOUND", "Route not found"));
+      if (error instanceof ValidationError && error.status === 422) {
+        // Keep where validation failed; Elysia's other diagnostics echo the request and stay out.
+        const { payload } = error;
+        const location = "property" in payload ? { on: payload.on, property: payload.property } : {};
+        return problemOf(request, 422, { code: "VALIDATION_ERROR", title: "Invalid request" }, location);
+      }
+      if (error instanceof ParseError)
+        return problemOf(request, 400, { code: "PARSE_ERROR", title: "Invalid request body" });
+      if (error instanceof NotFound) return problemOf(request, 404, { code: "NOT_FOUND", title: "Route not found" });
       log("error", "request.failed", {
         requestId: requests.get(request)?.requestId,
         errorType: error instanceof Error ? error.name : "UnknownError",
       });
-      return status(500, errorBody(request, "INTERNAL_ERROR", "Internal server error"));
+      return problemOf(request, 500, { code: "INTERNAL_ERROR", title: "Internal server error" });
     })
     .onAfterResponse(({ request, responseValue, route, set }) => {
       const context = requests.get(request);
@@ -69,21 +83,20 @@ export function createApp(dependencies: AppDependencies) {
       })
     )
     .get("/health", () => ({ status: "ok" as const }))
-    .get("/ready", async ({ request, status }) => {
+    .get("/ready", async ({ request }) => {
       const ready = await dependencies.isDatabaseReady();
       return ready
         ? { status: "ready" as const }
-        : status(503, errorBody(request, "NOT_READY", "Database unavailable"));
+        : problemOf(request, 503, { code: "NOT_READY", title: "Database unavailable" });
     })
     .group("/api/v1/todos", app =>
       app
         .get("/", { response: TodoListSchema }, () => dependencies.todos.list())
         .get(
           "/:id",
-          { params: TodoIdParamsSchema, response: { 200: TodoSchema, 404: ApiErrorSchema } },
-          async ({ params, request, status }) =>
-            (await dependencies.todos.findById(params.id)) ??
-            status(404, errorBody(request, notFound.code, notFound.message))
+          { params: TodoIdParamsSchema, response: { 200: TodoSchema, 404: ApiProblemSchema } },
+          async ({ params, request }) =>
+            (await dependencies.todos.findById(params.id)) ?? problemOf(request, 404, todoNotFound)
         )
         .post("/", { body: CreateTodoSchema, response: { 201: TodoSchema } }, async ({ body, status }) =>
           status(201, await dependencies.todos.create({ title: body.title.trim() }))
@@ -93,23 +106,23 @@ export function createApp(dependencies: AppDependencies) {
           {
             body: UpdateTodoSchema,
             params: TodoIdParamsSchema,
-            response: { 200: TodoSchema, 404: ApiErrorSchema },
+            response: { 200: TodoSchema, 404: ApiProblemSchema },
           },
-          async ({ body, params, request, status }) => {
+          async ({ body, params, request }) => {
             const todo = await dependencies.todos.update(params.id, {
               ...body,
               ...(body.title === undefined ? {} : { title: body.title.trim() }),
             });
-            return todo ?? status(404, errorBody(request, notFound.code, notFound.message));
+            return todo ?? problemOf(request, 404, todoNotFound);
           }
         )
         .delete(
           "/:id",
-          { params: TodoIdParamsSchema, response: { 404: ApiErrorSchema } },
-          async ({ params, request, status }) =>
+          { params: TodoIdParamsSchema, response: { 404: ApiProblemSchema } },
+          async ({ params, request }) =>
             (await dependencies.todos.remove(params.id))
               ? new Response(null, { status: 204 })
-              : status(404, errorBody(request, notFound.code, notFound.message))
+              : problemOf(request, 404, todoNotFound)
         )
     );
 }
