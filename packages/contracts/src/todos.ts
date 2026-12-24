@@ -36,16 +36,19 @@ export const UpdateTodoSchema = Type.Partial(
 
 export const TodoListSchema = Type.Array(TodoSchema);
 
-export const ApiErrorSchema = Type.Object(
-  {
-    code: Type.String(),
-    message: Type.String(),
-    requestId: Type.Optional(Type.String()),
-  },
-  { additionalProperties: false }
-);
+// RFC 9457 problem document. `code` is the stable token clients dispatch on, `type` its slug and
+// `title` its summary; `detail` only describes this occurrence. Extension members are allowed.
+export const ApiProblemSchema = Type.Object({
+  type: Type.String(),
+  code: Type.String(),
+  title: Type.String(),
+  status: Type.Integer(),
+  detail: Type.Optional(Type.String()),
+  instance: Type.Optional(Type.String()),
+  requestId: Type.Optional(Type.String()),
+});
 
 export type Todo = Static<typeof TodoSchema>;
 export type CreateTodo = Static<typeof CreateTodoSchema>;
 export type UpdateTodo = Static<typeof UpdateTodoSchema>;
-export type ApiError = Static<typeof ApiErrorSchema>;
+export type ApiProblem = Static<typeof ApiProblemSchema>;

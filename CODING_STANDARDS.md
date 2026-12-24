@@ -12,7 +12,10 @@
 ## Runtime
 
 - Use the API's structured logger with named events and explicit scalar fields. Keep credentials, request bodies, headers, raw URLs and arbitrary error messages out of logs.
-- Return errors as `{ code, message, requestId }`; keep unexpected error details server-side. Generate request IDs on the server.
+- Return errors as RFC 9457 problem documents (`application/problem+json`) built with Elysia's `problem()`: a stable
+  `SCREAMING_SNAKE_CASE` `code` that clients dispatch on, its kebab-case slug as `type`, a `title` per code, `status`,
+  `detail` only for facts about this occurrence, and the `requestId` extension. Keep unexpected error details
+  server-side. Generate request IDs on the server.
 - Run migrations before serving traffic through the shared migration function, which holds a PostgreSQL session advisory lock on a dedicated connection. Keep schema changes compatible with the previous application release.
 - Keep committed migrations immutable after release. Generate the next migration from the schema and review its SQL.
 
