@@ -13,8 +13,8 @@
   },
   "dependencies": {
     "@lucide/vue": "catalog:",
+    "@neotamia/monorepo-template-api-client": "workspace:*",
     "@neotamia/monorepo-template-contracts": "workspace:*",
-    "@neotamia/monorepo-template-sdk": "workspace:*",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "nuxt": "catalog:",

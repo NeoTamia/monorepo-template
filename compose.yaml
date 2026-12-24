@@ -13,10 +13,10 @@ x-workspace: &workspace
     - node-modules:/workspace/node_modules
     - api-node-modules:/workspace/apps/api/node_modules
     - web-node-modules:/workspace/apps/web/node_modules
+    - api-client-node-modules:/workspace/packages/api-client/node_modules
     - config-node-modules:/workspace/packages/config/node_modules
     - contracts-node-modules:/workspace/packages/contracts/node_modules
     - database-node-modules:/workspace/packages/database/node_modules
-    - sdk-node-modules:/workspace/packages/sdk/node_modules
     - test-utils-node-modules:/workspace/packages/test-utils/node_modules
 
 services:
@@ -106,8 +106,8 @@ volumes:
   node-modules:
   api-node-modules:
   web-node-modules:
+  api-client-node-modules:
   config-node-modules:
   contracts-node-modules:
   database-node-modules:
-  sdk-node-modules:
   test-utils-node-modules:

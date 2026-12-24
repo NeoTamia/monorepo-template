@@ -40,8 +40,8 @@
       "version": "0.0.0",
       "dependencies": {
         "@lucide/vue": "catalog:",
+        "@neotamia/monorepo-template-api-client": "workspace:*",
         "@neotamia/monorepo-template-contracts": "workspace:*",
-        "@neotamia/monorepo-template-sdk": "workspace:*",
         "class-variance-authority": "catalog:",
         "clsx": "catalog:",
         "nuxt": "catalog:",
@@ -65,6 +65,19 @@
         "tailwindcss": "catalog:",
         "typescript": "catalog:vue-compiler",
         "vitest": "catalog:",
+      },
+    },
+    "packages/api-client": {
+      "name": "@neotamia/monorepo-template-api-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@elysia/eden": "catalog:",
+      },
+      "devDependencies": {
+        "@neotamia/monorepo-template-api": "workspace:*",
+        "@neotamia/monorepo-template-config": "workspace:*",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
       },
     },
     "packages/config": {
@@ -95,19 +108,6 @@
         "@neotamia/monorepo-template-config": "workspace:*",
         "@types/bun": "catalog:",
         "drizzle-kit": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
-    "packages/sdk": {
-      "name": "@neotamia/monorepo-template-sdk",
-      "version": "0.0.0",
-      "dependencies": {
-        "@elysia/eden": "catalog:",
-      },
-      "devDependencies": {
-        "@neotamia/monorepo-template-api": "workspace:*",
-        "@neotamia/monorepo-template-config": "workspace:*",
-        "@types/bun": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -367,13 +367,13 @@
 
     "@neotamia/monorepo-template-api": ["@neotamia/monorepo-template-api@workspace:apps/api"],
 
+    "@neotamia/monorepo-template-api-client": ["@neotamia/monorepo-template-api-client@workspace:packages/api-client"],
+
     "@neotamia/monorepo-template-config": ["@neotamia/monorepo-template-config@workspace:packages/config"],
 
     "@neotamia/monorepo-template-contracts": ["@neotamia/monorepo-template-contracts@workspace:packages/contracts"],
 
     "@neotamia/monorepo-template-database": ["@neotamia/monorepo-template-database@workspace:packages/database"],
-
-    "@neotamia/monorepo-template-sdk": ["@neotamia/monorepo-template-sdk@workspace:packages/sdk"],
 
     "@neotamia/monorepo-template-test-utils": ["@neotamia/monorepo-template-test-utils@workspace:packages/test-utils"],
 
