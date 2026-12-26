@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:18.4-trixie@sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+        image: postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
         env:
           POSTGRES_DB: app_test
           POSTGRES_PASSWORD: app
@@ -71,7 +71,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:18.4-trixie@sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+        image: postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
         env:
           POSTGRES_DB: app_test
           POSTGRES_PASSWORD: app
