@@ -13,7 +13,7 @@
       "@elysia/cors": "2.0.0-rc.1",
       "@elysia/eden": "2.0.0-rc.2",
       "@elysia/openapi": "2.0.0-rc.2",
-      "@lucide/vue": "1.96.0",
+      "@lucide/vue": "1.97.0",
       "@neotamia/nook-run": "1.1.0",
       "@nuxt/test-utils": "4.5.0",
       "@playwright/test": "1.66.1",
